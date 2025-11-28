@@ -1,0 +1,12 @@
+frontend:
+next.js
+react
+Tailwind
+shadcn
+zustand
+lucide
+react-use
+backend:
+prisma
+postgre.sql
+vercel

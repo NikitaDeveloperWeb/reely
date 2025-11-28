@@ -1,0 +1,12 @@
+export { Header } from './header';
+export { AuthButtons } from './auth-buttons';
+export { SearchInput } from './search-input';
+export { Logo } from './logo';
+export { Aside } from './aside';
+export { NavigationListASide } from './navigation-list-for-aside';
+export { SubscribesListAside } from './subscribe-list-for-aside';
+export { PersonalListForAside } from './personal-list-for-aside';
+export { LinkElement } from './link-element';
+export { Categories } from './categories';
+export { VideosGroup } from './videos-group';
+export { VideoCart } from './video-cart';
