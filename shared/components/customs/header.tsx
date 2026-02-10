@@ -2,14 +2,19 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
 import Link from 'next/link';
-import { Logo, SearchInput, AuthButtons } from './';
+import { Logo, AuthButtons, ProfilePreview, SearchBar } from './';
 import { cn } from '@/shared/lib/utils';
 import { useAsideStore } from '@/shared/store/aside';
+import { useSession } from 'next-auth/react';
 interface Props {
   classname?: string;
 }
 
 export const Header: React.FC<Props> = ({ classname }) => {
+  const { data: session } = useSession({
+    required: false,
+  });
+
   const visableState = useAsideStore((state) => state.asideVisableState);
   const setVisableState = useAsideStore((state) => state.setVisableState);
   const handleclick = (state: boolean) => {
@@ -32,8 +37,25 @@ export const Header: React.FC<Props> = ({ classname }) => {
           <Logo classname="ml-3.5" />
         </Link>
       </div>
-      <SearchInput />
-      <AuthButtons />
+      {session ? (
+        <>
+          <SearchBar />
+
+          <ProfilePreview
+            showLogout
+            user={{
+              id: session.user.id,
+              firstname: session.user.firstName,
+              lastName: session.user.lastName,
+              avatar: {
+                src: session.user.avatar?.src || '',
+              },
+            }}
+          />
+        </>
+      ) : (
+        <AuthButtons />
+      )}
     </header>
   );
 };

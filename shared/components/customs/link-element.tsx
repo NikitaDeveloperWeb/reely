@@ -1,45 +1,44 @@
 'use client';
-import { cn } from '@/shared/lib/utils';
-import { useAsideStore } from '@/shared/store/aside';
+
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import React from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { AvatarUser } from './avatar-user';
 
 interface Props {
-  classname?: string;
-  id: string;
+  id?: string; // может не быть
   name: string;
   path: string;
   icon?: React.ReactNode;
   avatar?: string;
+  // Больше не нужны: activePath, setActivePath
 }
 
-export const LinkElement: React.FC<Props> = ({ id, name, path, icon, avatar }) => {
-  const asideActiveId = useAsideStore((state) => state.activePath);
-  const setActiveAsideLink = useAsideStore((state) => state.setActiveId);
-  const handleclick = (id: string) => {
-    if (id === asideActiveId) {
-      setActiveAsideLink('');
-    } else {
-      setActiveAsideLink(id);
-    }
-  };
+export const LinkElement: React.FC<Props> = ({ name, path, icon, avatar }) => {
+  const pathname = usePathname();
+  // Проверяем, активен ли путь
+  const isActive =
+    pathname === `/${path}` ||
+    pathname.startsWith(`/${path}/`) ||
+    (path === '' && pathname === '/'); // главная
   return (
-    <li
-      className={cn(
-        'display: flex p-2 hover:bg-gray-200 cursor-pointer hover:text-[#3B6CAE] rounded mt-1 items-center',
-        asideActiveId === id && 'bg-gray-200 text-[#3B6CAE]',
-      )}>
-      {avatar ? (
-        <Avatar>
-          <AvatarImage src={avatar} />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-      ) : (
-        icon
-      )}
-      <Link href={`/${path}`} className="ml-2" onClick={() => handleclick(id)}>
-        {name}
+    <li className={isActive ? 'bg-gray-200' : 'hover:bg-gray-100'}>
+      <Link
+        href={`/${path}`}
+        className={`flex items-center px-2.5 py-1.5 rounded w-full transition-all duration-200 ${
+          isActive ? 'font-medium' : 'text-gray-700 hover:text-gray-900'
+        }`}>
+        {/* Иконка или аватар */}
+        {avatar ? (
+          <AvatarUser src={avatar} firstname={name} lastname={''} size={'sm'} />
+        ) : (
+          icon && (
+            <span className={`mr-3 text-gray-600 ${isActive ? 'text-blue-800' : ''}`}>{icon}</span>
+          )
+        )}
+        <span className={`truncate ${isActive ? 'text-gray-900 ml-2' : 'text-gray-700 ml-1'}`}>
+          {name}
+        </span>
       </Link>
     </li>
   );

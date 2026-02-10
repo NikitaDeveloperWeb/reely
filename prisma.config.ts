@@ -6,7 +6,6 @@ export default defineConfig({
     path: './prisma/migrations',
     seed: 'ts-node prisma/seed.ts',
   },
-  engine: 'classic',
   datasource: {
     url: env('PRISMA_DATABASE_URL'),
   },

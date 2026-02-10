@@ -5,259 +5,282 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("PRISMA_DATABASE_URL")
+  relationMode = "prisma"
+
 }
 
 model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  username String
-  firstname String
-  lastName String
-  email String
-  phone String
-  role UserRole @default(USER)
-  password         String
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @default(now())
-  VerificationCode VerificationCode?
-  channel Channel[]
-  avatar Avatar?
-  carts UserBankCard[]
-  playlists Playlists[]
-  views       View[]
-  likes Likes[]
-  history History[]
-  deferred Deferred[]
-  settings Setting[]
-  journal Journal[]
-  notification Nitification[]
- subscribers  Subscription[] @relation("subscriber")
-  subscribedTo Subscription[] @relation("subscribedTo")
+  id                String             @id @default(uuid()) @db.Uuid  @unique
+  username          String
+  firstname         String
+  lastName          String
+  email             String            @unique
+  emailVerified     DateTime?
+  phone             String
+  role              UserRole           @default(USER)
+  password          String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  answerForComments AnswerForComments[]
+  avatar            Avatar?
+  channel           Channel?
+  comments          Comments[]
+  deferred          Deferred?
+  likes             Likes[]
+  notification      Notification[]
+  payments          Payments[]
+  playlists         Playlists[]
+  settings          Setting[]
+  subscribers       Subscriptions[]    @relation("subscriber")
+  carts             UserBankCard[]
+  
+  views             Views[]
   @@unique([email, phone, username])
+  @@index([email])
 }
-model VerificationCode {
-  id        String   @id @default(uuid()) @db.Uuid
-  code      String   @unique
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
-  userId    String      @unique
-  @@unique([code, userId])
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
 }
+
+
+
 model Category {
   id        String   @id @default(uuid()) @db.Uuid
-  name      String    @unique
-  video Video[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  video     Video[]
 }
 
 model Channel {
   id        String   @id @default(uuid()) @db.Uuid
-  name      String    @unique
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  video Video[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  name      String   
+  image     Avatar?
+  userId    String?  @db.Uuid @unique
+  description String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  video     Video[]
+  subscriptions Subscriptions[] @relation("subscribedTo")
+  @@index([userId])
 }
-model Avatar{
-  id        String   @id @default(uuid()) @db.Uuid
-  src        String
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model Video{
-  id        String   @id @default(uuid()) @db.Uuid
-  src String
-  title String
-  descriprion String
-  wallpaper String
-  date DateTime @default(now())
-  channel       Channel?      @relation(fields: [channelId], references: [id])
-  channelId     String?       @unique
-  category       Category?      @relation(fields: [categoryId], references: [id])
-  categoryId     String?       @unique
-  playlist       Playlists?      @relation(fields: [playlistId], references: [id])
-  playlistId     String?       @unique
-  comments Comments[]
-  views       View[]
-  likes Likes[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+model Avatar {
+  id        String   @id @default(uuid()) @db.Uuid
+  src       String
+  userId    String?  @unique @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  channelImg      Channel?    @relation(fields: [channelId], references: [id])
+  channelId    String?  @unique @db.Uuid
 }
-model UserBankCard{
- id        String   @id @default(uuid()) @db.Uuid
-  nameBank String
+
+model Video {
+  id          String     @id @default(uuid()) @db.Uuid
+  src         String
+  title       String
+  descriprion String
+  wallpaper   String
+  date        DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @default(now())
+  comments    Comments[]
+  likes       Likes[]
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  channel     Channel?   @relation(fields: [channelId], references: [id])
+  views       Views[]
+  channelId   String?    @db.Uuid
+  categoryId  String?    @db.Uuid
+  @@index([categoryId])
+  @@index([channelId])
+  deferredItems DeferredItem[]
+  playlistsItems PlaylistsItem[]
+}
+
+model UserBankCard {
+  id         String   @id @default(uuid()) @db.Uuid
+  nameBank   String
   numberCart String
-  date String
-  CVC String
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  date       String
+  CVC        String
+  userId     String?  @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+  @@index([userId])
 }
+
 model Payments {
   id        String   @id @default(uuid()) @db.Uuid
   amount    Float
-  user      User?  @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  userId    String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
-model Playlists{
- id        String   @id @default(uuid()) @db.Uuid
-  name String
+
+model Playlists {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
   descriprion String
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  video Video[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+  userId      String?  @db.Uuid
+  playlistsItems PlaylistsItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([userId])
 }
-model Comments{
-  id        String   @id @default(uuid()) @db.Uuid
-  text String
-  date DateTime @default(now())
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  video       Video?      @relation(fields: [videoId], references: [id])
-  videoId     String?       @unique
-  journalItem     JournalItem    @relation(fields: [journalItemId], references: [id])
-  journalItemId String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+model PlaylistsItem{
+  id          String   @id @default(uuid()) @db.Uuid
+  playlists        Playlists?    @relation(fields: [playlistId], references: [id])
+  playlistId       String?   @db.Uuid
+  videoId          String?   @db.Uuid
+  video        Video?    @relation(fields: [videoId], references: [id])
+  @@index([playlistId])
+  @@index([videoId])
 }
-model AnswerForComments{
- id        String   @id @default(uuid()) @db.Uuid
-  text String
-  date DateTime @default(now())
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  comment       Comments?      @relation(fields: [commentId], references: [id])
-  commentId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+
+model Comments {
+  id                String             @id @default(uuid()) @db.Uuid
+  text              String
+  date              DateTime           @default(now())
+  userId            String?            @db.Uuid
+  videoId           String?            @db.Uuid
+  journalItemId     String?            @db.Uuid 
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  user              User?              @relation(fields: [userId], references: [id])
+  video             Video?             @relation(fields: [videoId], references: [id])
+
+  @@index([journalItemId])
+  @@index([userId])
+  @@index([videoId])
+  answerForComments AnswerForComments[]
 }
-model Subscriptions{
-  id             String   @id @default(uuid())
+
+model AnswerForComments {
+  id        String    @id @default(uuid()) @db.Uuid
+  text      String
+  date      DateTime  @default(now())
+  userId    String?   @db.Uuid
+  commentId String?   @db.Uuid
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now())
+  comment   Comments? @relation(fields: [commentId], references: [id])
+  user      User?     @relation(fields: [userId], references: [id])
+
+  @@index([commentId])
+  @@index([userId])
+}
+
+model Subscriptions {
+  id             String   @id @default(uuid()) @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  subscriberId   String    @db.Uuid
+  subscribedToId String  @db.Uuid
+  subscribedTo   Channel?     @relation("subscribedTo", fields: [subscribedToId], references: [id])
   subscriber     User     @relation("subscriber", fields: [subscriberId], references: [id])
-  subscribedTo   User     @relation("subscribedTo", fields: [subscribedToId], references: [id])
-  subscriberId   String
-  subscribedToId String
+  @@index([subscribedToId])
+  @@index([subscriberId])
 }
-model Views{
-  id        String   @id @default(uuid())
+
+model Views {
+  id            String       @id @default(uuid()) @db.Uuid
+  user          User        @relation(fields: [userId], references: [id])
+  video         Video        @relation(fields: [videoId], references: [id])
+  userId        String      @db.Uuid
+  videoId       String       @db.Uuid
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now())
+
+  @@index([userId])
+  @@index([videoId])
+  @@unique([userId, videoId])
+}
+
+model Likes {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @db.Uuid 
+  videoId       String       @db.Uuid
+  user          User         @relation(fields: [userId], references: [id])
+  video         Video        @relation(fields: [videoId], references: [id])
+  createdAt     DateTime     @default(now())
+  @@unique([userId, videoId]) //  Один пользователь — один лайк на видео
+  @@index([userId])
+  @@index([videoId])
+}
+
+
+
+model Deferred {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid @unique
   createdAt DateTime @default(now())
-  userId    String?
-  videoId   String
+  updatedAt DateTime @default(now())
   user      User?    @relation(fields: [userId], references: [id])
-  video     Video    @relation(fields: [videoId], references: [id])
-  journalItem     JournalItem    @relation(fields: [journalItemId], references: [id])
-  journalItemId String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  deferredItems DeferredItem[]
+
+  @@index([userId])
 }
-model Likes{
-  id        String   @id @default(uuid())
+model DeferredItem{
+  id        String   @id @default(uuid()) @db.Uuid
+  videoId     String @db.Uuid
+  video         Video        @relation(fields: [videoId], references: [id])
+  deferred    Deferred? @relation(fields: [deferredId], references: [id]) 
+  deferredId String?  @db.Uuid
   createdAt DateTime @default(now())
-  like      Int      @default(0)
-  userId    String
-  videoId   String
-  user      User     @relation(fields: [userId], references: [id])
-  video     Video    @relation(fields: [videoId], references: [id])
-  journalItem     JournalItem    @relation(fields: [journalItemId], references: [id])
-  journalItemId String?
+  updatedAt DateTime @default(now())
+
+  @@index([videoId])
+  @@index([deferredId])
 }
-model History{
-  id        String   @id @default(uuid())
-  user      User?    @relation(fields: [userId], references: [id])
-  userId    String?
-  video     String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model Deferred{
-  id        String   @id @default(uuid())
-  user      User?    @relation(fields: [userId], references: [id])
-  userId    String?
-  video     String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model Setting{
-  id        String   @id @default(uuid())
-  user      User?    @relation(fields: [userId], references: [id])
-  userId    String?
+model Setting {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String?      @db.Uuid
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now())
+  user        User?        @relation(fields: [userId], references: [id])
   settingItem SettingItem[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+
+  @@index([userId])
 }
-model SettingItem{
+
+model SettingItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  settingsId String?  @db.Uuid
+  name       String
+  value      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+  settings   Setting? @relation(fields: [settingsId], references: [id])
+
+  @@index([settingsId])
+}
+
+
+model Notification {
   id        String   @id @default(uuid())
-  settings    Setting?    @relation(fields: [settingsId], references: [id])
-  settingsId    String?
-  name String
-  value String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
+  title     String
+  message   String?
+  read      Boolean  @default(false)
+  type      String?  // например: "LIKE", "COMMENT", "SUBSCRIBE"
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([id])
+  @@index([userId])
 }
-model Journal{
-  id        String   @id @default(uuid()) @db.Uuid
-  name String
-  descriprion String
-  wallpaper String
-  category       JournalCategory?      @relation(fields: [categoryId], references: [id])
-  categoryId     String?       @unique
-  author       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  journalItem JournalItem[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model JournalCategory{
-  id        String   @id @default(uuid()) @db.Uuid
-  title String
-  descriprion String
-  journals Journal[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model JournalItem{
-  id        String   @id @default(uuid()) @db.Uuid
-  title String
-  text String
-  journal Journal?  @relation(fields: [journalId], references: [id])
-  journalId     String?       @unique
-  comments Comments[]
-  views       View[]
-  likes Likes[]
-  images JournalItemImage[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model JournalItemImage{
-  id        String   @id @default(uuid()) @db.Uuid
-  src String
-  journalItem JournalItem?  @relation(fields: [journalItemId], references: [id])
-  journalItemId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-model Nitification{
-  id        String   @id @default(uuid()) @db.Uuid
-  text String
-  user       User?      @relation(fields: [userId], references: [id])
-  userId     String?       @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now())
-}
-
-
-
 
 enum UserRole {
   USER

@@ -1,33 +1,60 @@
+'use client';
+
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { LinkElement } from './link-element';
+import { useUserSubscriptions } from '@/shared/hooks/use-user-subscriptions';
 
-interface Props {
-  classname?: string;
-  subscribe?: {
-    id: string;
-    name: string;
-    avatar: string;
-  }[];
-}
+export const SubscribesListAside: React.FC = () => {
+  const { data: subscriptions = [], isLoading } = useUserSubscriptions();
+  const [showAll, setShowAll] = React.useState(false);
 
-export const SubscribesListAside: React.FC<Props> = ({ subscribe }) => {
+  const list = showAll ? subscriptions : subscriptions.slice(0, 5);
+
+  if (isLoading && subscriptions.length === 0) {
+    return (
+      <ul className="flex flex-col border-b border-gray-400 w-full pl-3 pt-2.5 pb-2.5">
+        <li className="pb-2.5 text-sm text-gray-500">Загрузка...</li>
+      </ul>
+    );
+  }
+
+  if (subscriptions.length === 0) {
+    return (
+      <ul className="flex flex-col border-b border-gray-400 w-full pl-3 pt-2.5 pb-2.5">
+        <li className="pb-2.5 text-sm text-gray-500">Нет подписок</li>
+      </ul>
+    );
+  }
+
   return (
-    <ul className="display:flex flex-col border-gray-400 border-b w-full pl-3 pt-2.5 pb-2.5 ">
-      <Link href={`/subscribe`} className="display: flex pb-2.5 hover:text-blue-800">
-        Подписки <ChevronRight />
-      </Link>
-      {subscribe &&
-        subscribe?.map((sub) => (
-          <LinkElement
-            id={sub.id}
-            name={sub.name}
-            path={`channel/${sub.id}`}
-            avatar={sub.avatar}
-            key={sub.id}
-          />
-        ))}
+    <ul className="flex flex-col border-b border-gray-400 w-full pl-3 pt-2.5 pb-2.5">
+      <li>
+        <Link href="/subscribe" className="flex items-center pb-2.5 text-sm hover:text-blue-800">
+          Подписки <ChevronRight size={16} className="ml-1" />
+        </Link>
+      </li>
+
+      {list.map((sub) => (
+        <LinkElement
+          key={sub.id}
+          id={sub.id}
+          name={sub.subscribedTo?.name || 'Канал'}
+          path={`channel/${sub.subscribedToId}`}
+          avatar={sub.subscribedTo?.image?.src || ''}
+        />
+      ))}
+
+      {subscriptions.length > 5 && (
+        <li>
+          <button
+            className="p-1.5 text-sm cursor-pointer hover:text-blue-800"
+            onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'Скрыть' : 'Показать все'}
+          </button>
+        </li>
+      )}
     </ul>
   );
 };

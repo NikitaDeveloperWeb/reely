@@ -1,8 +1,15 @@
-import { Metadata } from 'next';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Reely | отложенные',
-};
+import { VideosGroupUserDeferred } from '@/shared/components/customs';
+import { useDeferredVideos } from '@/shared/hooks/use-deferrend';
+
 export default function DeferrendPage() {
-  return <div>Deferrend</div>;
+  const { data: deferrendList = [], isLoading } = useDeferredVideos();
+
+  return (
+    <div className="p-5 flex flex-col">
+      <h1 className="text-2xl mb-5">Посмотреть позже:</h1>
+      <VideosGroupUserDeferred deferrendList={deferrendList} isLoading={isLoading} />
+    </div>
+  );
 }

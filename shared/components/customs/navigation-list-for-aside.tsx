@@ -9,9 +9,11 @@ interface Props {
     path: string;
     icon?: React.ReactNode;
   }[];
+  activePath: string;
+  setActivePath: (id: string) => void;
 }
 
-export const NavigationListASide: React.FC<Props> = ({ links }) => {
+export const NavigationListASide: React.FC<Props> = ({ links, activePath, setActivePath }) => {
   return (
     <ul className="display:flex flex-col border-gray-400 border-b w-full pl-3 pb-2.5 ">
       {links &&

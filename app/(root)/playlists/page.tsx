@@ -1,8 +1,7 @@
-import { Metadata } from 'next';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Reely | плейлисты',
-};
+import { PlaylistComponent } from '@/shared/components/customs/playlist';
+
 export default function PlaylistPage() {
-  return <div>Подписчики</div>;
+  return <PlaylistComponent />;
 }
